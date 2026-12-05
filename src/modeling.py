@@ -9,8 +9,6 @@ import os
 import joblib
 import numpy as np
 import pandas as pd
-from gensim.corpora import Dictionary
-from gensim.models.coherencemodel import CoherenceModel
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA, LatentDirichletAllocation
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
