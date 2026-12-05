@@ -160,6 +160,8 @@ def top_words_bertopic(model, n=10):
 
 def coherence_cv(topic_words, tokenized_texts, dictionary=None):
     """Topic coherence c_v (0-1, makin tinggi makin baik). Bigram dipecah jadi kata tunggal."""
+    from gensim.corpora import Dictionary
+    from gensim.models.coherencemodel import CoherenceModel
     if dictionary is None:
         dictionary = Dictionary(tokenized_texts)
     topics = []
