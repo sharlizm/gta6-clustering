@@ -86,3 +86,26 @@ Langkah 1-3 juga bisa dijalankan dari `notebooks/01_scraping.ipynb`.
 - Lemmatization Inggris: simplemma (https://github.com/adbar/simplemma)
 - Topic modelling: BERTopic (M. Grootendorst, 2022), https://github.com/MaartenGr/BERTopic
 - Sentence embeddings: `paraphrase-multilingual-MiniLM-L12-v2` (sentence-transformers)
+
+## Catatan revisi tampilan (sidebar dan animasi)
+
+- Background sidebar memakai `app/assets/sidebar.jpg` (gambar referensi baru), disisipkan sebagai data URI sehingga tampil sama saat dijalankan lokal maupun di Streamlit Community Cloud. Background halaman utama (`app/assets/background.jpg`) tidak berubah.
+- Animasi dibuat dengan CSS (`transition` dan `@keyframes`): hover kartu, fade-in statistik, hover dan indikator halaman aktif pada navigasi, serta glow background yang sangat halus. Animasi otomatis nonaktif bila sistem pengguna meminta *reduced motion*.
+- Count-up angka statistik memakai skrip kecil yang hanya mengubah teks tampilan sementara; nilai akhir selalu sama dengan nilai hasil perhitungan Python.
+- Modal (`st.dialog`) hanya muncul setelah tombol ditekan: "Lihat rincian topik" (Dashboard) dan "Penjelasan metrik evaluasi" (Evaluasi Model).
+- Tidak ada perubahan pada data, preprocessing, model, parameter, metrik, grafik, maupun fitur Input & Prediksi.
+
+## Catatan revisi Tahap 1 dan Tahap 2
+
+**Validasi upload CSV**
+- Batas `MAX_UPLOAD_ROWS = 2000` baris data per file (header tidak dihitung). File lebih dari batas ditolak utuh, tidak dipotong, dan tidak diteruskan ke preprocessing maupun prediksi.
+- Peringatan batas upload tampil di bagian Upload CSV sebelum file dipilih.
+- Pemeriksaan berurutan: jumlah baris, file kosong, lalu keberadaan kolom komentar (nama kolom mengandung `comment`, `komentar`, `text`, `teks`, `review`, `content`, `body`, `message`, atau `pesan`).
+- Batas ini mengurangi risiko penggunaan memori berlebih, tetapi tidak menjamin aplikasi bebas dari crash.
+
+**Tampilan**
+- Saat sidebar ditutup, ruangnya dilepas sehingga konten utama berada di tengah (lebar sidebar hanya dipaksa saat sidebar terbuka).
+- Judul kartu dan label metrik boleh turun baris, tanpa ellipsis. Angka tidak dipecah.
+- Halaman Evaluasi: bagian Penentuan Jumlah Cluster tampil pertama; judul tanpa awalan "Skenario"; interpretasi berupa poin; tiga kartu temuan sejajar satu baris.
+- Grafik hasil eksperimen (PNG berlatar putih) ditampilkan dengan latar gelap hanya pada sisi tampilan. Berkas di `results/figures/` tidak diubah.
+- Warna selain latar putih tidak diubah.
