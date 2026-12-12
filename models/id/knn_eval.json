@@ -7,7 +7,7 @@
   "per_topik": [
     {
       "cluster": 0,
-      "nama": "Interaksi personal dengan streamer",
+      "nama": "Obrolan personal dengan streamer",
       "jumlah": 870,
       "konsistensi_centroid": 0.732,
       "konsistensi_knn": 0.951
@@ -28,7 +28,7 @@
     },
     {
       "cluster": 3,
-      "nama": "Platform (PC/PS5) & dampak industri",
+      "nama": "Platform (PC/PS5) & industri game",
       "jumlah": 535,
       "konsistensi_centroid": 0.753,
       "konsistensi_knn": 0.806
@@ -42,7 +42,7 @@
     },
     {
       "cluster": 5,
-      "nama": "Momen siaran langsung",
+      "nama": "Siaran langsung: suara, musik & tamu",
       "jumlah": 430,
       "konsistensi_centroid": 0.772,
       "konsistensi_knn": 0.798
@@ -70,7 +70,7 @@
     },
     {
       "cluster": 9,
-      "nama": "Karakter Jason & Lucia",
+      "nama": "Karakter & tokoh cerita",
       "jumlah": 89,
       "konsistensi_centroid": 0.933,
       "konsistensi_knn": 0.966
