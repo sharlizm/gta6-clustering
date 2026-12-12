@@ -9,6 +9,7 @@ serta fungsi dari proyek asli.
 """
 import glob
 import html
+import json
 import os
 import re
 import sys
@@ -566,7 +567,53 @@ def load_bundle(lang):
     search_vec = TfidfVectorizer(min_df=2, ngram_range=(1, 2))
     bundle["search_vec"] = search_vec
     bundle["search_X"] = search_vec.fit_transform(docs["text_clean"])
+    bundle.update(load_knn_index(model_dir, docs))
     return bundle
+
+
+def load_knn_index(model_dir, docs):
+    """Indeks kNN (embedding data latih) dari scripts/build_knn_index.py.
+
+    Dipakai hanya jika file ada dan knn_eval.json menunjukkan kNN lebih konsisten daripada centroid.
+    """
+    emb_path = os.path.join(model_dir, "doc_embeddings.npy")
+    if not os.path.exists(emb_path):
+        return {"knn": False}
+    report = {}
+    eval_path = os.path.join(model_dir, "knn_eval.json")
+    if os.path.exists(eval_path):
+        with open(eval_path, encoding="utf-8") as handle:
+            report = json.load(handle)
+        if report.get("konsistensi_knn_5fold", 1) <= report.get("konsistensi_centroid", 0):
+            return {"knn": False, "knn_report": report}
+    emb = np.load(emb_path).astype(np.float32)
+    if len(emb) != len(docs):
+        return {"knn": False, "knn_report": report}
+    emb /= np.clip(np.linalg.norm(emb, axis=1, keepdims=True), 1e-12, None)
+    return {"knn": True, "knn_E": emb, "knn_labels": docs["cluster"].values.astype(int),
+            "knn_k": int(report.get("k", 15)), "knn_report": report}
+
+
+def knn_vote(bundle, emb):
+    """Topik dari voting berbobot k komentar data latih terdekat. Mengembalikan (label, proporsi suara, tetangga)."""
+    emb = np.asarray(emb, dtype=np.float32)
+    emb = emb / np.clip(np.linalg.norm(emb, axis=1, keepdims=True), 1e-12, None)
+    E, labels, k = bundle["knn_E"], bundle["knn_labels"], bundle["knn_k"]
+    n_topics = int(labels.max()) + 1
+    preds, shares, neighbours = [], [], []
+    for start in range(0, len(emb), 256):
+        sims = emb[start:start + 256] @ E.T
+        idx = np.argpartition(-sims, k, axis=1)[:, :k]
+        top = np.take_along_axis(sims, idx, axis=1)
+        order = np.argsort(-top, axis=1)
+        idx, top = np.take_along_axis(idx, order, axis=1), np.take_along_axis(top, order, axis=1)
+        for row in range(len(idx)):
+            votes = np.bincount(labels[idx[row]], weights=top[row].clip(min=0), minlength=n_topics)
+            total = votes.sum() or 1.0
+            preds.append(int(votes.argmax()))
+            shares.append({t: float(v / total) for t, v in enumerate(votes) if v > 0})
+            neighbours.append(list(zip(idx[row].tolist(), top[row].tolist())))
+    return np.asarray(preds), shares, neighbours
 
 
 @st.cache_resource(show_spinner="Memuat model embedding (sekali saja)...")
@@ -590,6 +637,8 @@ def predict(bundle, texts_light, texts_clean, emb=None):
     method, rep = meta["method"], meta["representation"]
     if method == "bertopic":
         emb = embed(bundle, texts_light) if emb is None else emb
+        if bundle.get("knn"):
+            return knn_vote(bundle, emb)[0]
         topics, _ = model.transform(list(texts_clean), emb)
         return np.asarray(topics)
     if rep == "embedding":
@@ -630,6 +679,8 @@ def guess_language(text):
 
 def topic_scores(bundle, emb):
     """Kemiripan (cosine) embedding teks dengan embedding tiap topik BERTopic. None jika tidak tersedia."""
+    if emb is not None and bundle.get("knn"):
+        return knn_vote(bundle, np.asarray(emb)[None, :])[1][0]
     model = bundle["model"]
     te = getattr(model, "topic_embeddings_", None)
     if emb is None or te is None:
@@ -641,10 +692,15 @@ def topic_scores(bundle, emb):
     return {i - offset: float(sv) for i, sv in enumerate(sims) if i - offset != -1}
 
 
-def confidence_label(pred, scores):
+def confidence_label(pred, scores, kind="cosine"):
     if not scores:
         return None, None
     ranked = sorted(scores.items(), key=lambda item: -item[1])
+    if kind == "knn":  # scores = proporsi suara tetangga per topik
+        share = scores.get(pred, 0.0)
+        if share >= 0.6:
+            return "tinggi", ranked
+        return ("sedang" if share >= 0.4 else "rendah"), ranked
     top = ranked[0]
     second = ranked[1] if len(ranked) > 1 else (None, 0.0)
     if pred == top[0] and top[1] - second[1] >= 0.05 and top[1] >= 0.3:
@@ -654,9 +710,16 @@ def confidence_label(pred, scores):
     return "rendah", ranked
 
 
-def similar_comments(bundle, text_clean, cluster, n=3, min_sim=0.08):
-    """Komentar paling mirip (TF-IDF) di topik yang sama."""
+def similar_comments(bundle, text_clean, cluster, n=3, min_sim=0.08, emb=None):
+    """Komentar paling mirip di topik yang sama: berdasarkan makna (kNN) jika tersedia, selain itu TF-IDF."""
     docs = bundle["docs"]
+    if emb is not None and bundle.get("knn"):
+        sims = bundle["knn_E"] @ (np.asarray(emb, dtype=np.float32) / max(np.linalg.norm(emb), 1e-12))
+        idx = np.where((bundle["knn_labels"] == cluster) & (sims >= 0.45))[0]
+        idx = idx[np.argsort(-sims[idx])][:n]
+        result = docs.iloc[idx][["text", "like_count"]].copy()
+        result.insert(1, "kemiripan", np.round(sims[idx], 2))
+        return result
     query = bundle["search_vec"].transform([text_clean])
     similarities = cosine_similarity(query, bundle["search_X"]).ravel()
     mask = (docs["cluster"].values == cluster) & (similarities >= min_sim)
@@ -1116,7 +1179,7 @@ def render_single_text_result(text, detected_lang):
         return
 
     scores = topic_scores(bundle, embeddings[0] if embeddings is not None else None)
-    confidence, ranked = confidence_label(cluster, scores)
+    confidence, ranked = confidence_label(cluster, scores, kind="knn" if bundle.get("knn") else "cosine")
     st.success(f"Bahasa terdeteksi: {LANG_NAMES[detected_lang]}")
     st.subheader(f"Topik: {cluster_name(meta, cluster)}")
 
@@ -1142,9 +1205,12 @@ def render_single_text_result(text, detected_lang):
                 st.metric("Rasio likes topik ini (> 1 = lebih disetujui)",
                           f"{like_row['rasio_likes_vs_komentar']:.2f}")
         if ranked:
-            st.markdown("**Kemiripan dengan 3 topik terdekat**")
+            score_label = "proporsi komentar mirip" if bundle.get("knn") else "kemiripan"
+            st.markdown("**3 topik terdekat**")
+            if bundle.get("knn"):
+                st.caption(f"Dihitung dari {bundle['knn_k']} komentar data latih yang paling mirip maknanya.")
             top_three = pd.DataFrame([
-                {"topik": cluster_name(meta, topic), "kemiripan": round(value, 3)}
+                {"topik": cluster_name(meta, topic), score_label: round(value, 3)}
                 for topic, value in ranked[:3]
             ])
             st.dataframe(top_three, width="stretch", hide_index=True)
@@ -1155,7 +1221,8 @@ def render_single_text_result(text, detected_lang):
         else:
             st.caption("Word cloud untuk hasil ini belum tersedia.")
 
-    similar = similar_comments(bundle, clean_text, cluster)
+    similar = similar_comments(bundle, clean_text, cluster,
+                               emb=embeddings[0] if embeddings is not None else None)
     if len(similar):
         st.markdown("**Komentar yang paling mirip di topik ini**")
         st.dataframe(similar, width="stretch", hide_index=True)

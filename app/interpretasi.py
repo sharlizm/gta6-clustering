@@ -32,7 +32,7 @@ INTERPRETASI = {
         ],
         "final": [
             ("Konfigurasi model final", "Model final: **BERTopic (k = 9)** dengan sentence embeddings `paraphrase-multilingual-MiniLM-L12-v2`."),
-            ("Karakteristik topik", "Topik bahasa Inggris didominasi **isi game**: review dan skor, performa konsol, karakter Jason & Lucia, misi, ending, dan sistem combat."),
+            ("Karakteristik topik", "Topik bahasa Inggris didominasi **isi game**: review dan skor, performa konsol, karakter & tokoh cerita, misi, ending, dan sistem combat."),
             ("Pola likes", "Topik teknis (performa konsol 0,32; combat 0,33) paling sedikit disetujui, sedangkan opini umum dan reaksi momen gameplay paling banyak disetujui."),
         ],
     },
@@ -68,6 +68,6 @@ INTERPRETASI = {
 
 PERBANDINGAN = [
     ("Fokus pembahasan", "Penonton berbahasa Inggris lebih banyak membahas **isi game** (cerita, ending, performa, review), sedangkan penonton Indonesia lebih banyak berinteraksi dengan **streamer** dan membahas konteks lokal (harga dibanding pendapatan, kebanggaan nasional)."),
-    ("Topik yang sama", "Topik yang muncul di kedua bahasa: platform PC/PS5 (12% vs 11%) dan karakter Jason & Lucia (10% vs 2%)."),
+    ("Topik yang sama", "Topik yang muncul di kedua bahasa: platform PC/PS5 (12% vs 11%) dan karakter & tokoh cerita (10% vs 2%)."),
     ("Pola likes", "Pola likes konsisten: topik teknis/platform paling sedikit disetujui di kedua bahasa (rasio 0,32 dan 0,62)."),
 ]

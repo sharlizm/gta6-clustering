@@ -20,18 +20,20 @@ secara terpisah.
 ## Struktur folder
 
 ```
-├── app/streamlit_app.py           # prototipe Streamlit
+├── app/streamlit_app.py           # prototipe Streamlit (UI tema GTA VI)
+├── app/interpretasi.py            # teks interpretasi tab Evaluasi
 ├── data/
 │   ├── resources/                 # kamus slang + stopword Indonesia
 │   ├── video_list.csv             # daftar video sumber (dibuat di notebook 01)
 │   ├── raw/                       # hasil scraping mentah + log scraping
 │   └── processed/                 # hasil preprocessing per bahasa
-├── models/<en|id>/                # model final + word cloud (dibuat notebook 04)
+├── models/<en|id>/                # model final + word cloud (notebook 04)
+│                                  # + doc_embeddings.npy & knn_eval.json (scripts/build_knn_index.py)
 ├── notebooks/
 │   ├── 01_scraping.ipynb
 │   ├── 02_preprocessing_eda.ipynb
-│   ├── 03_skenario_pengujian.ipynb
-│   └── 04_model_final_analisis.ipynb
+│   ├── 03_skenario_pengujian_<en|id>.ipynb    # hasil skenario (ber-output)
+│   └── 04_model_final_analisis_<en|id>.ipynb  # model final (ber-output)
 ├── results/                       # tabel dan grafik skenario untuk laporan
 ├── scripts/                       # script scraping dan preprocessing (CLI)
 └── src/                           # preprocessing.py, modeling.py, scenarios.py
@@ -65,7 +67,9 @@ perhitungan sentence embeddings cepat.
 | 4. Preprocessing + EDA | `notebooks/02_preprocessing_eda.ipynb` | `data/processed/comments_en.csv`, `comments_id.csv` |
 | 5. Skenario pengujian | `notebooks/03_skenario_pengujian.ipynb` (jalankan untuk `en` dan `id`) | `results/` |
 | 6. Model final | `notebooks/04_model_final_analisis.ipynb` (untuk `en` dan `id`) | `models/en`, `models/id` |
-| 7. Aplikasi | `streamlit run app/streamlit_app.py` | prototipe |
+| 7. Indeks prediksi kNN | `python scripts/build_knn_index.py` | `models/<lang>/doc_embeddings.npy`, `knn_eval.json` |
+| 8. Evaluasi manual | isi `results/evaluasi_manual_<lang>.csv`, lalu `python scripts/hitung_evaluasi_manual.py` | `results/hasil_evaluasi_manual_<lang>.csv` |
+| 9. Aplikasi | `streamlit run app/streamlit_app.py` | prototipe |
 
 Langkah 1-3 juga bisa dijalankan dari `notebooks/01_scraping.ipynb`.
 
@@ -73,8 +77,28 @@ Langkah 1-3 juga bisa dijalankan dari `notebooks/01_scraping.ipynb`.
 
 - **Sumber:** komentar utama (top-level) video YouTube tentang GTA VI, diambil dengan YouTube Data API v3.
 - **Kriteria:** video diunggah dan komentar ditulis pada/setelah 19 November 2026.
-- **Periode scraping:** (isi tanggal, lihat `data/raw/scrape_log.csv`).
-- **Jumlah data:** (isi dari `data/processed/preprocessing_stats.csv`).
+- **Sumber video:** 109 video (review, gameplay, dan YouTuber Indonesia), maksimal 500 komentar per video.
+- **Periode scraping:** 5 Desember 2026; rentang komentar 19 November - 5 Desember 2026.
+- **Jumlah data:** 41.738 komentar mentah, lalu **30.134 komentar final** setelah cleaning dan hapus duplikat
+  (Inggris 25.404, Indonesia 4.730).
+
+## Hasil utama
+
+| | Bahasa Inggris | Bahasa Indonesia |
+| --- | --- | --- |
+| Model final | BERTopic, k = 9 | BERTopic, k = 11 |
+| Embedding | `paraphrase-multilingual-MiniLM-L12-v2` | sama |
+| Coherence c_v / diversity | 0,653 / 0,867 | 0,402 / 0,918 |
+| Ciri topik | isi game (review, performa, karakter, misi, ending, combat) | interaksi dengan streamer + konteks lokal (uang/gaji, Indonesia) |
+
+- **Nama topik** diberi secara manual dari kata kunci, kata khas, dan contoh komentar tiap cluster, lalu
+  direvisi setelah uji prototipe (misalnya "Karakter Jason & Lucia" menjadi "Karakter & tokoh cerita",
+  karena cluster itu juga berisi Mandy, Boobie, Cal, dan tokoh lain). Nama awal tersimpan di
+  `meta.json` (`cluster_names_awal`).
+- **Prediksi komentar baru di aplikasi** memakai k-nearest neighbors (k = 15) terhadap embedding data latih,
+  karena BERTopic yang disimpan (safetensors) tidak menyimpan UMAP dan K-Means. Tanpa kNN, BERTopic menebak
+  dengan cosine ke rata-rata topik, yang tidak konsisten dengan cara cluster dibentuk. Tingkat konsistensi
+  kedua cara tercatat di `models/<lang>/knn_eval.json`.
 - **Etika:** nama/username komentator tidak disimpan; hanya teks, tanggal, dan jumlah like.
 
 ## Atribusi

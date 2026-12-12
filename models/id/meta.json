@@ -4,16 +4,16 @@
   "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2",
   "n_docs": 4730,
   "cluster_names": {
-    "0": "Interaksi personal dengan streamer",
+    "0": "Obrolan personal dengan streamer",
     "1": "Antusiasme & nostalgia seri GTA",
     "2": "Preferensi kreator & gaya bermain",
-    "3": "Platform (PC/PS5) & dampak industri",
+    "3": "Platform (PC/PS5) & industri game",
     "4": "Jadwal live, replay & episode",
-    "5": "Momen siaran langsung",
+    "5": "Siaran langsung: suara, musik & tamu",
     "6": "Objek & misteri dunia game",
     "7": "Uang, gaji & nilai rupiah",
     "8": "Indonesia di mata dunia",
-    "9": "Karakter Jason & Lucia",
+    "9": "Karakter & tokoh cerita",
     "10": "Easter egg"
   },
   "top_words": {
@@ -375,5 +375,18 @@
     "n_clusters": 11.0,
     "outlier_pct": 0.0,
     "largest_cluster_pct": 18.39323467230444
+  },
+  "cluster_names_awal": {
+    "0": "Interaksi personal dengan streamer",
+    "1": "Antusiasme & nostalgia seri GTA",
+    "2": "Preferensi kreator & gaya bermain",
+    "3": "Platform (PC/PS5) & dampak industri",
+    "4": "Jadwal live, replay & episode",
+    "5": "Momen siaran langsung",
+    "6": "Objek & misteri dunia game",
+    "7": "Uang, gaji & nilai rupiah",
+    "8": "Indonesia di mata dunia",
+    "9": "Karakter Jason & Lucia",
+    "10": "Easter egg"
   }
 }

@@ -4,15 +4,15 @@
   "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2",
   "n_docs": 25398,
   "cluster_names": {
-    "0": "Review, skor, dan hype",
-    "1": "Kesan umum & perbandingan RDR2/GTA V",
-    "2": "Reaksi momen gameplay",
-    "3": "Performa konsol & versi PC",
-    "4": "Apresiasi untuk kreator video",
-    "5": "Karakter Jason & Lucia",
-    "6": "Misi & alur cerita",
+    "0": "Review, kritikus & skor",
+    "1": "Kesan umum & perbandingan game lain",
+    "2": "Detail dunia & momen gameplay",
+    "3": "Performa grafis, konsol & versi PC",
+    "4": "Apresiasi kreator & konten video",
+    "5": "Karakter & tokoh cerita",
+    "6": "Misi, alur & tempo cerita",
     "7": "Pilihan ending",
-    "8": "Sistem combat & criminal profile"
+    "8": "Combat, polisi & criminal profile"
   },
   "top_words": {
     "0": [
@@ -311,5 +311,16 @@
     "n_clusters": 9.0,
     "outlier_pct": 0.0,
     "largest_cluster_pct": 16.05244507441531
+  },
+  "cluster_names_awal": {
+    "0": "Review, skor, dan hype",
+    "1": "Kesan umum & perbandingan RDR2/GTA V",
+    "2": "Reaksi momen gameplay",
+    "3": "Performa konsol & versi PC",
+    "4": "Apresiasi untuk kreator video",
+    "5": "Karakter Jason & Lucia",
+    "6": "Misi & alur cerita",
+    "7": "Pilihan ending",
+    "8": "Sistem combat & criminal profile"
   }
 }
