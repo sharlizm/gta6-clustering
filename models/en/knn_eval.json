@@ -1,0 +1,72 @@
+{
+  "k": 15,
+  "n_docs": 25398,
+  "konsistensi_centroid": 0.7324,
+  "konsistensi_knn_5fold": 0.9133,
+  "rata_rata_proporsi_suara_knn": 0.7794,
+  "per_topik": [
+    {
+      "cluster": 0,
+      "nama": "Review, skor, dan hype",
+      "jumlah": 4077,
+      "konsistensi_centroid": 0.754,
+      "konsistensi_knn": 0.928
+    },
+    {
+      "cluster": 1,
+      "nama": "Kesan umum & perbandingan RDR2/GTA V",
+      "jumlah": 3969,
+      "konsistensi_centroid": 0.779,
+      "konsistensi_knn": 0.968
+    },
+    {
+      "cluster": 2,
+      "nama": "Reaksi momen gameplay",
+      "jumlah": 3197,
+      "konsistensi_centroid": 0.628,
+      "konsistensi_knn": 0.86
+    },
+    {
+      "cluster": 3,
+      "nama": "Performa konsol & versi PC",
+      "jumlah": 3076,
+      "konsistensi_centroid": 0.834,
+      "konsistensi_knn": 0.961
+    },
+    {
+      "cluster": 4,
+      "nama": "Apresiasi untuk kreator video",
+      "jumlah": 2972,
+      "konsistensi_centroid": 0.661,
+      "konsistensi_knn": 0.872
+    },
+    {
+      "cluster": 5,
+      "nama": "Karakter Jason & Lucia",
+      "jumlah": 2573,
+      "konsistensi_centroid": 0.736,
+      "konsistensi_knn": 0.941
+    },
+    {
+      "cluster": 6,
+      "nama": "Misi & alur cerita",
+      "jumlah": 2228,
+      "konsistensi_centroid": 0.662,
+      "konsistensi_knn": 0.846
+    },
+    {
+      "cluster": 7,
+      "nama": "Pilihan ending",
+      "jumlah": 1843,
+      "konsistensi_centroid": 0.804,
+      "konsistensi_knn": 0.921
+    },
+    {
+      "cluster": 8,
+      "nama": "Sistem combat & criminal profile",
+      "jumlah": 1463,
+      "konsistensi_centroid": 0.714,
+      "konsistensi_knn": 0.866
+    }
+  ]
+}
