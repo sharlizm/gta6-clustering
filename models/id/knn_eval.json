@@ -1,0 +1,86 @@
+{
+  "k": 15,
+  "n_docs": 4730,
+  "konsistensi_centroid": 0.7685,
+  "konsistensi_knn_5fold": 0.8835,
+  "rata_rata_proporsi_suara_knn": 0.7429,
+  "per_topik": [
+    {
+      "cluster": 0,
+      "nama": "Interaksi personal dengan streamer",
+      "jumlah": 870,
+      "konsistensi_centroid": 0.732,
+      "konsistensi_knn": 0.951
+    },
+    {
+      "cluster": 1,
+      "nama": "Antusiasme & nostalgia seri GTA",
+      "jumlah": 777,
+      "konsistensi_centroid": 0.821,
+      "konsistensi_knn": 0.976
+    },
+    {
+      "cluster": 2,
+      "nama": "Preferensi kreator & gaya bermain",
+      "jumlah": 690,
+      "konsistensi_centroid": 0.71,
+      "konsistensi_knn": 0.923
+    },
+    {
+      "cluster": 3,
+      "nama": "Platform (PC/PS5) & dampak industri",
+      "jumlah": 535,
+      "konsistensi_centroid": 0.753,
+      "konsistensi_knn": 0.806
+    },
+    {
+      "cluster": 4,
+      "nama": "Jadwal live, replay & episode",
+      "jumlah": 433,
+      "konsistensi_centroid": 0.711,
+      "konsistensi_knn": 0.732
+    },
+    {
+      "cluster": 5,
+      "nama": "Momen siaran langsung",
+      "jumlah": 430,
+      "konsistensi_centroid": 0.772,
+      "konsistensi_knn": 0.798
+    },
+    {
+      "cluster": 6,
+      "nama": "Objek & misteri dunia game",
+      "jumlah": 362,
+      "konsistensi_centroid": 0.765,
+      "konsistensi_knn": 0.823
+    },
+    {
+      "cluster": 7,
+      "nama": "Uang, gaji & nilai rupiah",
+      "jumlah": 296,
+      "konsistensi_centroid": 0.76,
+      "konsistensi_knn": 0.831
+    },
+    {
+      "cluster": 8,
+      "nama": "Indonesia di mata dunia",
+      "jumlah": 177,
+      "konsistensi_centroid": 0.966,
+      "konsistensi_knn": 0.955
+    },
+    {
+      "cluster": 9,
+      "nama": "Karakter Jason & Lucia",
+      "jumlah": 89,
+      "konsistensi_centroid": 0.933,
+      "konsistensi_knn": 0.966
+    },
+    {
+      "cluster": 10,
+      "nama": "Easter egg",
+      "jumlah": 71,
+      "konsistensi_centroid": 1.0,
+      "konsistensi_knn": 0.944
+    }
+  ]
+}
