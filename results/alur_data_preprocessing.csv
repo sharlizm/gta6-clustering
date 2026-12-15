@@ -1,0 +1,14 @@
+bahasa,tahap,jumlah
+semua,data mentah,41738
+semua,buang komentar kosong,41578
+semua,hapus duplikat (teks sama persis),40988
+semua,buang komentar berisi link (spam),40958
+semua,deteksi bahasa,40958
+en,filter bahasa,30008
+en,buang yang kosong setelah cleaning,29806
+en,filter panjang (>= 3 kata setelah cleaning),25542
+en,hapus duplikat setelah cleaning (data final),25398
+id,filter bahasa,5815
+id,buang yang kosong setelah cleaning,5783
+id,filter panjang (>= 3 kata setelah cleaning),4750
+id,hapus duplikat setelah cleaning (data final),4730

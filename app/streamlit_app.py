@@ -389,6 +389,19 @@ div[role="dialog"],[data-testid="stDialog"] > div > div{background:rgba(27,19,64
 @keyframes gtaModalIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes gtaOverlayIn{from{opacity:0}to{opacity:1}}
 
+/* ===== Loading (spinner bawaan & spinner cache): kartu kecil yang rapi, berada di alur halaman ===== */
+@keyframes gtaSpin{to{transform:rotate(360deg)}}
+@keyframes gtaLoadPulse{0%,100%{box-shadow:0 6px 20px rgba(8,4,24,.45),0 0 0 rgba(232,98,156,0)}
+  50%{box-shadow:0 6px 20px rgba(8,4,24,.45),0 0 18px rgba(232,98,156,.38)}}
+[data-testid="stSpinner"]{position:relative !important;z-index:2;display:flex !important;align-items:center;gap:.8rem;
+  box-sizing:border-box;width:fit-content;max-width:100%;margin:.5rem 0 1rem;padding:.75rem 1.15rem;
+  background:linear-gradient(90deg,rgba(46,31,96,.94),rgba(27,19,64,.94)) !important;
+  border:1px solid rgba(232,98,156,.55);border-radius:12px;color:var(--gta-text);
+  animation:gtaFadeUp .3s var(--gta-ease) backwards,gtaLoadPulse 1.8s ease-in-out infinite}
+[data-testid="stSpinner"] p{margin:0 !important;font-weight:600;color:var(--gta-text)}
+[data-testid="stSpinner"] div:empty,[data-testid="stSpinner"] i:empty{border-color:rgba(232,98,156,.28) !important;border-top-color:#E8629C !important}
+@media (prefers-reduced-motion:reduce){[data-testid="stSpinner"]{animation:none}}
+
 /* Hormati preferensi pengguna yang menonaktifkan animasi */
 @media (prefers-reduced-motion:reduce){
   .stApp::before,[data-testid="stSidebar"]::before{animation:none}
@@ -775,7 +788,7 @@ def show_topic_dialog(lang):
             "Topik": cluster_name(meta, int(cluster_id)),
             "Komentar": int(count),
             "% dari seluruh komentar": round(int(count) / max(len(docs), 1) * 100, 1),
-            "Rasio likes": round(float(ratio), 2) if ratio is not None else None,
+            "Indeks respons likes": round(float(ratio), 2) if ratio is not None else None,
             "Kata kunci": ", ".join(meta.get("top_words", {}).get(str(int(cluster_id)), [])[:5]),
         })
     if rows:
@@ -932,27 +945,43 @@ def render_topic_visualizations(dataset, search_query=""):
     data["topik"] = data["cluster"].apply(lambda c: cluster_name(meta, c))
     valid = data[data["cluster"] != -1]
 
-    st.subheader("Rasio likes terhadap komentar")
+    st.subheader("Indeks respons likes relatif per topik")
     likes = pd.DataFrame(meta.get("likes", []))
     if not likes.empty:
         likes["topik"] = likes["cluster"].apply(lambda c: cluster_name(meta, c))
-        st.caption("Rasio = bagian likes / bagian jumlah komentar. Rasio > 1 berarti topik mendapat bagian likes "
-                   "lebih besar daripada bagian komentarnya (lebih disetujui penonton).")
+        st.caption("Indeks respons likes relatif = proporsi likes topik ÷ proporsi komentar topik. Nilai > 1: topik memperoleh "
+                   "proporsi likes lebih besar daripada proporsi komentarnya; < 1: lebih kecil; mendekati 1: sebanding. "
+                   "Indeks ini bukan ukuran persetujuan, kepuasan, atau sentimen penonton.")
+        most_discussed = likes.loc[likes["jumlah_komentar"].idxmax()]
+        highest = likes.loc[likes["rasio_likes_vs_komentar"].idxmax()]
+        lowest = likes.loc[likes["rasio_likes_vs_komentar"].idxmin()]
+        st.markdown(
+            f"- **Paling banyak dibahas:** {most_discussed['topik']} ({int(most_discussed['jumlah_komentar']):,} komentar)\n"
+            f"- **Indeks respons likes relatif tertinggi:** {highest['topik']} ({highest['rasio_likes_vs_komentar']:.2f})\n"
+            f"- **Indeks respons likes relatif terendah:** {lowest['topik']} ({lowest['rasio_likes_vs_komentar']:.2f})"
+        )
         rule = alt.Chart(pd.DataFrame({"x": [1]})).mark_rule(
             strokeDash=[4, 4], color=GTA_MUTED).encode(x="x:Q")
         bars = alt.Chart(likes).mark_bar(color=GTA_ACCENT).encode(
-            x=alt.X("rasio_likes_vs_komentar:Q", title="rasio likes vs komentar"),
+            x=alt.X("rasio_likes_vs_komentar:Q", title="indeks respons likes relatif"),
             y=alt.Y("topik:N", sort="-x"),
             tooltip=["topik", "jumlah_komentar",
                      alt.Tooltip("rasio_likes_vs_komentar:Q", format=".2f")])
         st.altair_chart(bars + rule, width="stretch")
         columns = [column for column in [
             "topik", "jumlah_komentar", "pct_komentar", "pct_likes",
-            "rasio_likes_vs_komentar", "pct_disukai", "pct_likes_10plus", "mean_likes"
+            "rasio_likes_vs_komentar", "pct_disukai", "pct_likes_10plus", "mean_likes",
+            "median_likes", "total_likes"
         ] if column in likes.columns]
-        st.dataframe(likes[columns].round(2), width="stretch", hide_index=True)
+        likes_labels = {
+            "topik": "Topik", "jumlah_komentar": "Jumlah komentar", "pct_komentar": "% komentar", "pct_likes": "% likes",
+            "rasio_likes_vs_komentar": "Indeks respons likes", "pct_disukai": "% komentar dengan ≥1 like",
+            "pct_likes_10plus": "% komentar dengan ≥10 likes", "mean_likes": "Rata-rata likes",
+            "median_likes": "Median likes", "total_likes": "Total likes",
+        }
+        st.dataframe(likes[columns].round(2).rename(columns=likes_labels), width="stretch", hide_index=True)
     else:
-        st.info("Data rasio likes belum tersedia untuk model ini.")
+        st.info("Data indeks respons likes belum tersedia untuk model ini.")
 
     st.subheader("Peta topik 2D")
     if len(data):
@@ -1080,6 +1109,34 @@ def render_dark_figure(path):
         st.image(path)
 
 
+def render_manual_evaluation(lang):
+    """Evaluasi kualitatif manual dari results/evaluasi_manual_<lang>.csv; tampil hanya bila kolom 'sesuai' sudah diisi."""
+    path = os.path.join(ROOT, "results", f"evaluasi_manual_{lang}.csv")
+    if not os.path.exists(path):
+        return
+    try:
+        manual = pd.read_csv(path, encoding="utf-8-sig")
+    except Exception:
+        return
+    if "sesuai" not in manual.columns or "topik_model" not in manual.columns:
+        return
+    manual = manual[pd.to_numeric(manual["sesuai"], errors="coerce").notna()].copy()
+    if manual.empty:
+        return
+    manual["sesuai"] = manual["sesuai"].astype(float).astype(int)
+    per_topic = manual.groupby("topik_model")["sesuai"].agg(dinilai="count", sesuai="sum")
+    per_topic["persen_sesuai"] = (per_topic["sesuai"] / per_topic["dinilai"] * 100).round(1)
+    st.subheader("Evaluasi manual (kualitatif)")
+    first, second = st.columns(2)
+    first.metric("Komentar dinilai", f"{len(manual):,}")
+    second.metric("Dinilai sesuai topiknya", f"{manual['sesuai'].mean() * 100:.1f}%")
+    st.dataframe(per_topic.sort_values("persen_sesuai").reset_index().rename(columns={
+        "topik_model": "Topik", "dinilai": "Dinilai", "sesuai": "Sesuai", "persen_sesuai": "% sesuai"}),
+        width="stretch", hide_index=True)
+    st.caption("Penilaian dilakukan manual oleh anggota kelompok pada sampel komentar, sehingga merupakan evaluasi "
+               "kualitatif dan bukan metrik otomatis dari model.")
+
+
 def render_evaluation_for_language(lang, dataset):
     meta = dataset["meta"]
     st.markdown(f"### Model bahasa {LANG_NAMES[lang]}")
@@ -1087,6 +1144,9 @@ def render_evaluation_for_language(lang, dataset):
     render_metric_cards(meta, dataset["docs"])
     if st.button("Penjelasan metrik evaluasi", key=f"btn_metric_info_{lang}"):
         show_metric_dialog(lang)
+    st.caption("Kartu metrik di atas berasal dari model final (notebook 04). Tabel pada Hasil Pengujian berasal dari "
+               "eksperimen (notebook 03), sehingga nilai untuk konfigurasi yang sama dapat sedikit berbeda karena "
+               "dihitung pada proses pelatihan yang terpisah.")
 
     st.subheader("Hasil Pengujian")
     found = False
@@ -1105,6 +1165,7 @@ def render_evaluation_for_language(lang, dataset):
             render_interpretation(lang, key, "Ringkasan temuan", card_grid=True)
     if not found:
         st.info("Belum ada hasil skenario. Jalankan notebook 03 untuk bahasa ini.")
+    render_manual_evaluation(lang)
 
 
 
@@ -1127,6 +1188,24 @@ def render_dashboard(datasets):
 
     st.subheader("Insight utama")
     ordered_languages = [lang for lang in ("en", "id") if lang in datasets]
+
+    # Samakan ukuran dan posisi isi kartu EN/ID: tinggi kartu dan ruang kosong penyeimbang dihitung
+    # dari kartu dengan teks terpanjang, sehingga judul bagian dan tombol sejajar.
+    def _text_lines(text, chars_per_line):
+        return max(1, -(-len(str(text)) // chars_per_line))
+
+    card_lines = {}
+    for lang_key in ordered_languages:
+        docs_key, meta_key = datasets[lang_key]["docs"], datasets[lang_key]["meta"]
+        counts_key = docs_key.loc[docs_key["cluster"] != -1, "cluster"].value_counts()
+        name_key = cluster_name(meta_key, int(counts_key.index[0])) if len(counts_key) else ""
+        final_key = INTERPRETASI.get(lang_key, {}).get("final", [])
+        text_key = re.sub(r"[*`]", "", final_key[1][1]) if len(final_key) > 1 else ""
+        card_lines[lang_key] = (_text_lines(name_key, 40), _text_lines(text_key, 42))
+    max_name_lines = max((value[0] for value in card_lines.values()), default=1)
+    max_text_lines = max((value[1] for value in card_lines.values()), default=1)
+    insight_card_height = 400 + 26 * (max_name_lines + max_text_lines)
+
     cols = st.columns(max(len(ordered_languages), 1))
     for col, lang in zip(cols, ordered_languages):
         if lang not in datasets:
@@ -1135,7 +1214,7 @@ def render_dashboard(datasets):
         meta, docs = dataset["meta"], dataset["docs"]
         counts = docs.loc[docs["cluster"] != -1, "cluster"].value_counts()
         with col:
-            with st.container(border=True, key=f"gta_card_insight_{lang}"):
+            with st.container(border=True, height=insight_card_height, key=f"gta_card_insight_{lang}"):
                 st.markdown(f"**Model bahasa {LANG_NAMES[lang]}**")
                 st.metric("Jumlah topik", len(meta.get("top_words", {})))
                 if len(counts):
@@ -1144,6 +1223,9 @@ def render_dashboard(datasets):
                     pct = top_count / max(len(docs), 1) * 100
                     st.markdown("**Topik paling banyak dibicarakan**")
                     st.write(cluster_name(meta, top_cluster))
+                    name_gap = max_name_lines - card_lines[lang][0]
+                    if name_gap > 0:
+                        st.markdown(f"<div style='height:{name_gap * 26}px'></div>", unsafe_allow_html=True)
                     st.caption(f"{top_count:,} komentar ({pct:.1f}% dari seluruh komentar model ini)")
                 else:
                     st.info("Distribusi topik belum tersedia.")
@@ -1151,6 +1233,9 @@ def render_dashboard(datasets):
                 characteristics = INTERPRETASI.get(lang, {}).get("final", [])
                 if len(characteristics) > 1:
                     st.markdown(characteristics[1][1])
+                    text_gap = max_text_lines - card_lines[lang][1]
+                    if text_gap > 0:
+                        st.markdown(f"<div style='height:{text_gap * 26}px'></div>", unsafe_allow_html=True)
                 else:
                     st.caption("Ringkasan karakteristik belum tersedia.")
                 if st.button("Lihat rincian topik", key=f"btn_topic_detail_{lang}"):
@@ -1190,6 +1275,8 @@ def render_single_text_result(text, detected_lang):
             "rendah": "Keyakinan **rendah**: komentar ini tidak jelas masuk topik mana. Biasanya karena terlalu pendek atau membahas hal di luar topik-topik yang ada.",
         }
         (st.success if confidence == "tinggi" else st.warning)(messages[confidence])
+        st.caption("Tingkat keyakinan diturunkan dari kedekatan komentar dengan komentar pada data latih. "
+                   "Ini bukan probabilitas terkalibrasi dan bukan akurasi model.")
     if len(clean_text.split()) <= 2:
         st.caption("Komentar sangat pendek setelah preprocessing, jadi prediksinya kurang andal.")
 
@@ -1202,7 +1289,7 @@ def render_single_text_result(text, detected_lang):
             st.write(", ".join(meta.get("top_words", {}).get(str(cluster), [])))
             like_row = next((row for row in meta.get("likes", []) if row["cluster"] == cluster), None)
             if like_row and "rasio_likes_vs_komentar" in like_row:
-                st.metric("Rasio likes topik ini (> 1 = lebih disetujui)",
+                st.metric("Indeks respons likes topik ini (> 1 = respons likes relatif lebih tinggi)",
                           f"{like_row['rasio_likes_vs_komentar']:.2f}")
         if ranked:
             score_label = "proporsi komentar mirip" if bundle.get("knn") else "kemiripan"
@@ -1411,6 +1498,11 @@ def validate_csv_upload(raw):
     return result
 
 
+def _request_single_prediction():
+    """Dipanggil saat teks di-commit (Ctrl+Enter) agar prediksi berjalan seperti saat tombol diklik."""
+    st.session_state["predict_single_requested"] = True
+
+
 def render_input_page():
     st.title("Input & Prediksi")
     st.caption("Masukkan komentar langsung atau unggah CSV. Sistem mendeteksi bahasa setiap komentar secara otomatis.")
@@ -1418,14 +1510,22 @@ def render_input_page():
     with st.container(border=True, key="gta_card_input_text"):
         st.subheader("A. Input teks")
         text = st.text_area("Tulis komentar YouTube tentang GTA VI", height=120,
-                            placeholder="Masukkan satu komentar berbahasa Inggris atau Indonesia...")
-        if st.button("Prediksi topik", key="predict_single", type="primary"):
+                            placeholder="Masukkan satu komentar berbahasa Inggris atau Indonesia...",
+                            key="single_text_input", on_change=_request_single_prediction)
+        predict_clicked = st.button("Prediksi topik", key="predict_single", type="primary")
+        st.caption("Prediksi pertama memerlukan waktu lebih lama karena model embedding dimuat terlebih dahulu; "
+                   "prediksi berikutnya lebih cepat.")
+        predict_requested = st.session_state.pop("predict_single_requested", False)
+        if predict_clicked or predict_requested:
             if not text.strip():
                 st.warning("Masukkan komentar terlebih dahulu.")
             else:
                 detected = guess_language(text)
                 if detected not in ("en", "id"):
-                    st.error("Bahasa komentar tidak berhasil dideteksi. Masukkan komentar yang lebih jelas atau lebih panjang.")
+                    if len(text.split()) < 3:
+                        st.error("Masukkan komentar minimal 3 kata.")
+                    else:
+                        st.error("Bahasa komentar tidak berhasil dideteksi. Masukkan komentar yang lebih jelas atau lebih panjang.")
                 elif detected not in available_langs():
                     st.error(f"Model bahasa {LANG_NAMES[detected]} tidak tersedia pada proyek ini.")
                 else:
@@ -1482,15 +1582,13 @@ def render_input_page():
 # ---------------------------------------------------------------------------
 def render_exploration(datasets):
     st.title("Eksplorasi Topik")
-    st.caption("Jelajahi distribusi, peta topik, rasio likes, kata kunci, dan komentar representatif dari kedua model.")
-    query = st.text_input("Cari topik", placeholder="Cari berdasarkan nama topik atau kata kunci...")
-    st.caption("Distribusi jumlah komentar ditampilkan satu kali dan mencakup kedua model. Pencarian hanya menyaring daftar detail topik.")
+    st.caption("Jelajahi distribusi, peta topik, indeks respons likes, kata kunci, dan komentar representatif dari kedua model.")
     render_combined_topic_distribution(datasets)
     for lang in ("en", "id"):
         if lang not in datasets:
             continue
         with st.expander(f"Model bahasa {LANG_NAMES[lang]}", expanded=True):
-            render_topic_visualizations(datasets[lang], search_query=query)
+            render_topic_visualizations(datasets[lang])
 
 
 
@@ -1528,6 +1626,7 @@ def _comparison_source_parts():
     focus_match = re.search(r"(Penonton berbahasa Inggris.+?),\s*sedangkan\s*(penonton Indonesia.+?\.)", focus, re.I)
     if focus_match:
         focus_en, focus_id = focus_match.group(1), focus_match.group(2)
+        focus_id = focus_id[:1].upper() + focus_id[1:]
     else:
         focus_en, focus_id = focus, ""
 
@@ -1712,7 +1811,37 @@ def render_evaluation(datasets):
 # ---------------------------------------------------------------------------
 # Halaman Tentang
 # ---------------------------------------------------------------------------
-def render_about():
+def render_dataset_summary(datasets):
+    """Ringkasan dataset dari artefak yang tersedia (docs_clusters.csv, meta.json, results/alur_data_preprocessing.csv)."""
+    if not datasets:
+        return
+    rows = []
+    for lang in ("en", "id"):
+        if lang not in datasets:
+            continue
+        docs, meta = datasets[lang]["docs"], datasets[lang]["meta"]
+        rows.append({
+            "Bahasa": LANG_NAMES[lang], "Komentar": f"{len(docs):,}", "Topik": len(meta.get("top_words", {})),
+        })
+    st.markdown("**Ringkasan dataset**")
+    st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+    total = sum(len(dataset["docs"]) for dataset in datasets.values())
+    st.caption(f"Total {total:,} komentar yang digunakan pada kedua model (setelah preprocessing).")
+
+    flow_path = os.path.join(ROOT, "results", "alur_data_preprocessing.csv")
+    if os.path.exists(flow_path):
+        flow = pd.read_csv(flow_path)
+        with st.expander("Alur pembersihan data"):
+            st.dataframe(flow.rename(columns={"bahasa": "Bahasa", "tahap": "Tahap", "jumlah": "Jumlah komentar"}),
+                         width="stretch", hide_index=True)
+            raw_rows = flow.loc[flow["tahap"] == "data mentah", "jumlah"]
+            final_rows = flow.loc[flow["tahap"].str.contains("data final", na=False), "jumlah"]
+            if len(raw_rows) and len(final_rows) and int(raw_rows.iloc[0]) > 0:
+                st.caption(f"Dari {int(raw_rows.iloc[0]):,} komentar mentah, {int(final_rows.sum()):,} komentar "
+                           f"({final_rows.sum() / raw_rows.iloc[0] * 100:.1f}%) digunakan sebagai data final.")
+
+
+def render_about(datasets=None):
     st.title("Tentang GTA VI Topic Explorer")
     with st.container(key="gta_about"):
         st.markdown(
@@ -1746,6 +1875,7 @@ def render_about():
             "Komentar utama (*top-level comments*) dari video YouTube tentang GTA VI yang diperoleh melalui "
             "YouTube Data API v3. Kriteria pengumpulan dan periode pengambilan data mengikuti dataset penelitian."
         )
+        render_dataset_summary(datasets)
 
         # Periode dan daftar video hanya tampil bila log scraping tersedia (fungsi lama dipertahankan).
         log_path = os.path.join(ROOT, "data", "raw", "scrape_log.csv")
@@ -1778,7 +1908,9 @@ def render_about():
             "- Hasil analisis hanya merepresentasikan komentar YouTube dari video yang termasuk dalam dataset penelitian.\n"
             "- Aplikasi mengidentifikasi topik pembicaraan, bukan menentukan sentimen positif atau negatif.\n"
             "- Jumlah likes digunakan sebagai indikator respons terhadap komentar, bukan ukuran langsung kepuasan atau persetujuan penonton.\n"
-            "- Hasil clustering bersifat eksploratif sehingga interpretasi topik tetap memerlukan pemahaman manusia.\n\n"
+            "- Hasil clustering bersifat eksploratif sehingga interpretasi topik tetap memerlukan pemahaman manusia.\n"
+            "- Distribusi komentar dipengaruhi oleh channel dan video yang dipilih sebagai sumber data.\n"
+            "- Model bahasa Inggris dan Indonesia dilatih terpisah sehingga dibandingkan berdasarkan makna topik, bukan nomor cluster.\n\n"
             "### Anggota Kelompok\n\n"
             "- Sharliz Mayalpen Zafirah – 5052241003\n"
             "- Athaya Salsabila Alhen – 5052241004\n"
@@ -1803,7 +1935,7 @@ st.sidebar.markdown("**Navigasi utama**")
 page = st.sidebar.radio("Pilih halaman", PAGE_NAMES, index=0, label_visibility="collapsed")
 st.sidebar.divider()
 
-st.sidebar.markdown("**Dataset Overview**")
+st.sidebar.markdown("**Ringkasan Dataset**")
 all_comments = sum(len(dataset["docs"]) for dataset in datasets.values())
 st.sidebar.metric("Total komentar", f"{all_comments:,}")
 for lang in ("en", "id"):
@@ -1875,7 +2007,7 @@ with st.sidebar.expander("Informasi Model", expanded=False):
         "<div class='gta-sidebar-model-icon'><svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='9'/><path d='M12 11v5'/><path d='M12 8h.01'/></svg></div>"
         "<div class='gta-sidebar-model-separator'></div>"
         "<div><div class='gta-sidebar-model-notice-title'>Deteksi bahasa otomatis</div>"
-        "<p class='gta-sidebar-model-notice-copy'>Inggris dan Indonesia. Tidak ada pemilihan model manual.</p></div>"
+        "<p class='gta-sidebar-model-notice-copy'>Inggris dan Indonesia.</p></div>"
         "</div></div>",
         unsafe_allow_html=True,
     )
@@ -1891,6 +2023,6 @@ elif page == "Eksplorasi Topik":
 elif page == "Evaluasi Model":
     render_evaluation(datasets)
 else:
-    render_about()
+    render_about(datasets)
 
 _inject_count_up()
