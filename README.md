@@ -6,10 +6,10 @@ Analisis dilakukan secara terpisah untuk komentar berbahasa Inggris dan Indonesi
 
 ## Anggota Kelompok
 
-1. Sharliz Mayalpen Zafirah — 5052241003
-2. Athaya Salsabila Alhen — 5052241004
-3. Nabila Chesaria Octavia Putri — 5052241006
-4. Amelia Widiastuti — 5052241007
+1. Sharliz Mayalpen Zafirah - 5052241003
+2. Athaya Salsabila Alhen - 5052241004
+3. Nabila Chesaria Octavia Putri - 5052241006
+4. Amelia Widiastuti - 5052241007
 
 ## Dataset
 
