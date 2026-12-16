@@ -6,7 +6,7 @@ Kategori: **Text Clustering / Topic Modelling**.
 Project ini mengelompokkan komentar YouTube tentang *Grand Theft Auto VI* yang ditulis setelah game dirilis (19 November 2026) untuk menemukan topik yang dibicarakan penonton, lalu membandingkan respons likes relatif pada setiap topik. 
 Komentar berbahasa Inggris dan Indonesia dianalisis secara terpisah.
 
-## Anggota dan pembagian tugas
+## Anggota dan pPembagian Tugas
 
 | Nama | NRP | Tahapan | Skenario pengujian |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Komentar berbahasa Inggris dan Indonesia dianalisis secara terpisah.
 ## Struktur folder
 
 ```
-├── app/streamlit_app.py           # prototipe Streamlit (UI tema GTA VI)
+├── app/streamlit_app.py           # prototipe Streamlit 
 ├── app/interpretasi.py            # teks interpretasi tab Evaluasi
 ├── data/
 │   ├── resources/                 # kamus slang + stopword Indonesia
@@ -47,7 +47,7 @@ Tidak diperlukan instalasi atau pengaturan lingkungan pemrograman untuk mengguna
 
 ### 1. Dashboard
 
-Halaman **Dashboard** menampilkan ringkasan hasil analisis dari kedua model bahasa, yaitu Inggris dan Indonesia. Informasi yang disajikan meliputi:
+Halaman **Dashboard** menampilkan ringkasan hasil analisis dari kedua model bahasa, yaitu Inggris dan Indonesia. Informasi meliputi:
 
 - Total komentar yang dianalisis.
 - Jumlah komentar berbahasa Inggris dan Indonesia.
@@ -67,7 +67,7 @@ Halaman **Input & Prediksi** digunakan untuk memperkirakan topik dari komentar b
 3. Klik **Prediksi topik**.
 4. Periksa bahasa yang terdeteksi dan topik hasil prediksi.
 
-Hasil prediksi dapat mencakup:
+Hasil prediksi mencakup:
 - Teks setelah preprocessing.
 - Topik hasil prediksi dan tingkat keyakinan (tinggi, sedang, atau rendah).
 - Kata kunci dari topik terkait.
@@ -76,7 +76,8 @@ Hasil prediksi dapat mencakup:
 - Word cloud topik.
 - Komentar dari data penelitian yang paling mirip dengan input. Jika komentar serupa tidak ditemukan, aplikasi menampilkan contoh komentar representatif dari topik tersebut.
 
-**Catatan:** komentar yang terlalu pendek atau tidak menyisakan kata bermakna setelah preprocessing dapat menghasilkan prediksi yang kurang andal. Jika bahasa tidak dapat dideteksi, coba masukkan komentar yang lebih jelas atau lebih panjang. Tingkat keyakinan prediksi dihitung berdasarkan kedekatan dengan komentar pada data latih; nilai tersebut bukan probabilitas terkalibrasi maupun ukuran akurasi model.
+**Catatan:** komentar yang terlalu pendek atau tidak menyisakan kata bermakna setelah preprocessing dapat menghasilkan prediksi yang kurang baik. Jika bahasa tidak dapat dideteksi, coba masukkan komentar yang lebih jelas atau lebih panjang. 
+Tingkat keyakinan prediksi dihitung berdasarkan kedekatan dengan komentar pada data latih; nilai tersebut bukan probabilitas terkalibrasi maupun ukuran akurasi model.
 
 #### B. Upload komentar melalui CSV
 
@@ -170,7 +171,7 @@ Untuk menjalankan kembali proses pengumpulan data:
 2. Buat API key melalui APIs & Services > Credentials > Create credentials > API key.
 3. Salin `.env.example` menjadi `.env`, lalu isi `YT_API_KEY=...`.
 
-### Urutan pengerjaan penelitian
+### Urutan Pengerjaan 
 
 | Langkah | Notebook / perintah | Hasil |
 | --- | --- | --- |
