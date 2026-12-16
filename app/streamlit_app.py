@@ -997,7 +997,7 @@ def render_topic_visualizations(dataset, search_query=""):
     if "video_type" in data and data["video_type"].notna().any():
         st.subheader("Komposisi topik berdasarkan jenis video (%)")
         composition = pd.crosstab(valid["topik"], valid["video_type"], normalize="columns") * 100
-        composition = composition.rename(columns={"review": "ulasan (kreator luar)", "gameplay": "gameplay (kreator luar)", "indonesia": "kreator Indonesia"})
+        composition = composition.rename(columns={"review": "review (kreator luar)", "gameplay": "gameplay (kreator luar)", "indonesia": "kreator Indonesia"})
         st.dataframe(composition.round(1), width="stretch")
 
     st.subheader("Kata kunci, word cloud, dan komentar representatif")
