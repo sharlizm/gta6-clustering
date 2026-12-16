@@ -6,7 +6,7 @@ Kategori: **Text Clustering / Topic Modelling**.
 Project ini mengelompokkan komentar YouTube tentang *Grand Theft Auto VI* yang ditulis setelah game dirilis (19 November 2026) untuk menemukan topik yang dibicarakan penonton, lalu membandingkan respons likes relatif pada setiap topik. 
 Komentar berbahasa Inggris dan Indonesia dianalisis secara terpisah.
 
-## Anggota dan pPembagian Tugas
+## Anggota dan Pembagian Tugas
 
 | Nama | NRP | Tahapan | Skenario pengujian |
 | --- | --- | --- | --- |
