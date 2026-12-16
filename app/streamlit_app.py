@@ -1882,17 +1882,27 @@ def render_about(datasets=None):
         log_path = os.path.join(ROOT, "data", "raw", "scrape_log.csv")
         if os.path.exists(log_path):
             log = pd.read_csv(log_path)
-            if "scraped_at" in log.columns and log["scraped_at"].notna().any():
-                dates = pd.to_datetime(log["scraped_at"], errors="coerce").dropna()
-                if len(dates):
-                    st.markdown(f"**Periode scraping:** {dates.min():%Y-%m-%d} s/d {dates.max():%Y-%m-%d}")
-            st.markdown("**Sumber video:**")
-            available_columns = [column for column in
-                                 ["title", "channel", "video_type", "kept_after_release"]
-                                 if column in log.columns]
+            st.markdown("**Sumber video**")
+            columns = {"title": "Judul video", "channel": "Channel", "video_type": "Kategori",
+                       "kept_after_release": "Komentar diambil"}
+            available_columns = [column for column in columns if column in log.columns]
             if available_columns:
-                st.dataframe(log[available_columns].rename(
-                    columns={"kept_after_release": "komentar"}), width="stretch", hide_index=True)
+                table = log[available_columns].rename(columns=columns)
+                if "Kategori" in table.columns:
+                    table["Kategori"] = table["Kategori"].replace({
+                        "review": "review (kreator luar)", "gameplay": "gameplay (kreator luar)",
+                        "indonesia": "kreator Indonesia"})
+                st.dataframe(table, width="stretch", hide_index=True)
+                caption = f"{len(log)} video"
+                if "kept_after_release" in log.columns:
+                    caption += f", total {int(log['kept_after_release'].sum()):,} komentar mentah"
+                caption += (" (maksimal 500 per video, hanya komentar yang ditulis setelah perilisan "
+                            "19 November 2026)")
+                if "scraped_at" in log.columns:
+                    dates = pd.to_datetime(log["scraped_at"], errors="coerce").dropna()
+                    if len(dates):
+                        caption += f". Diambil pada {dates.min():%d-%m-%Y}."
+                st.caption(caption)
             else:
                 st.info("Detail sumber video belum tersedia pada log scraping.")
 
