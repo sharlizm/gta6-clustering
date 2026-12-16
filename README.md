@@ -3,17 +3,17 @@
 Final Project mata kuliah **Text Mining**, S1 Sains Data, Institut Teknologi Sepuluh Nopember.
 Kategori: **Text Clustering / Topic Modelling**.
 
-Project ini mengelompokkan komentar YouTube tentang *Grand Theft Auto VI* yang ditulis setelah game dirilis (19 November 2026) untuk menemukan topik yang dibicarakan penonton, lalu melihat topik mana yang paling disetujui penonton berdasarkan jumlah like. 
+Project ini mengelompokkan komentar YouTube tentang *Grand Theft Auto VI* yang ditulis setelah game dirilis (19 November 2026) untuk menemukan topik yang dibicarakan penonton, lalu membandingkan respons likes relatif pada setiap topik. 
 Komentar berbahasa Inggris dan Indonesia dianalisis secara terpisah.
 
 ## Anggota dan pembagian tugas
 
 | Nama | NRP | Tahapan | Skenario pengujian |
 | --- | --- | --- | --- |
-|  |  | Pengumpulan data (scraping) dan preprocessing | S1: variasi preprocessing (lengkap vs tanpa stemming vs filter >= 5 kata vs tanpa normalisasi slang) |
-|  |  | Representasi teks / ekstraksi fitur | S2: BoW vs TF-IDF vs sentence embeddings |
-|  |  | Pemodelan clustering dan topic modelling | S3: K-Means (TF-IDF), K-Means (embeddings), LDA, BERTopic |
-|  |  | Evaluasi, analisis hasil, dan prototipe Streamlit | S4: variasi jumlah cluster k = 3 sampai 15 |
+| Athaya Salsabila Alhen | 5052241004 | Pengumpulan data (scraping) dan preprocessing | S1: variasi preprocessing (lengkap vs tanpa stemming vs filter >= 5 kata vs tanpa normalisasi slang) |
+| Nabila Chesaria Octavia Putri | 5052241006 | Representasi teks / ekstraksi fitur | S2: BoW vs TF-IDF vs sentence embeddings |
+| Sharliz Mayalpen Zafirah | 5052241003 | Pemodelan clustering dan topic modelling | S3: K-Means (TF-IDF), K-Means (embeddings), LDA, BERTopic |
+| Amelia Widiastuti | 5052241007 | Evaluasi, analisis hasil, dan prototipe Streamlit | S4: variasi jumlah cluster k = 3 sampai 15 |
 
 ## Struktur folder
 
@@ -39,62 +39,125 @@ Komentar berbahasa Inggris dan Indonesia dianalisis secara terpisah.
 
 ## Panduan penggunaan aplikasi
 
-Aplikasi **GTA VI Topic Explorer** dapat diakses secara umum melalui browser:
+Aplikasi **GTA VI Topic Explorer** dapat digunakan secara langsung melalui browser pada tautan berikut:
 
 **https://gta6-clustering.streamlit.app/**
 
-Pengguna tidak perlu mengunduh repository, memasang Python, atau menjalankan aplikasi secara lokal.
+Tidak diperlukan instalasi atau pengaturan lingkungan pemrograman untuk menggunakan aplikasi. Pilih halaman melalui menu navigasi di sidebar.
 
 ### 1. Dashboard
 
-Halaman **Dashboard** berisi ringkasan hasil analisis komentar YouTube GTA VI, termasuk jumlah komentar, distribusi bahasa, jumlah topik, serta ringkasan topik yang ditemukan. Gunakan tombol **Lihat rincian topik** pada bagian yang tersedia untuk melihat informasi topik secara lebih lanjut.
+Halaman **Dashboard** menampilkan ringkasan hasil analisis dari kedua model bahasa, yaitu Inggris dan Indonesia. Informasi yang disajikan meliputi:
+
+- Total komentar yang dianalisis.
+- Jumlah komentar berbahasa Inggris dan Indonesia.
+- Total topik dari kedua model.
+- Insight utama untuk setiap bahasa, berupa topik dengan jumlah komentar terbanyak dan karakteristik komentar.
+
+Klik **Lihat rincian topik** pada kartu bahasa untuk membuka pop-up berisi rincian topik dari model tersebut. Insight pada dashboard berasal dari dokumen dan metadata model yang telah disimpan.
 
 ### 2. Input & Prediksi
 
-Halaman ini digunakan untuk memprediksi topik komentar baru menggunakan model yang telah disiapkan. Bahasa komentar akan dideteksi secara otomatis.
+Halaman **Input & Prediksi** digunakan untuk memperkirakan topik dari komentar baru. Sistem mendeteksi bahasa komentar secara otomatis, sehingga pengguna tidak perlu memilih model bahasa secara manual. Tersedia dua cara untuk memasukkan komentar.
 
-**Prediksi satu komentar**
-1. Buka halaman **Input & Prediksi** melalui navigasi sidebar.
-2. Masukkan komentar YouTube tentang GTA VI pada kolom teks.
+#### A. Input satu komentar
+
+1. Buka halaman **Input & Prediksi**.
+2. Pada bagian **Input teks**, masukkan komentar YouTube tentang GTA VI dalam bahasa Inggris atau Indonesia.
 3. Klik **Prediksi topik**.
-4. Baca hasil prediksi topik yang ditampilkan.
+4. Periksa bahasa yang terdeteksi dan topik hasil prediksi.
 
-Komentar yang sangat pendek setelah preprocessing dapat menghasilkan prediksi yang kurang tepat. Prediksi pertama mungkin membutuhkan waktu lebih lama karena model embedding perlu dimuat terlebih dahulu.
+Hasil prediksi dapat mencakup:
+- Teks setelah preprocessing.
+- Topik hasil prediksi dan tingkat keyakinan (tinggi, sedang, atau rendah).
+- Kata kunci dari topik terkait.
+- Indeks respons likes relatif untuk topik tersebut, jika tersedia.
+- Tiga topik terdekat beserta skor atau proporsi komentar mirip.
+- Word cloud topik.
+- Komentar dari data penelitian yang paling mirip dengan input. Jika komentar serupa tidak ditemukan, aplikasi menampilkan contoh komentar representatif dari topik tersebut.
 
-**Prediksi menggunakan file CSV**
-1. Siapkan file `.csv` yang memuat kolom berisi komentar.
-2. Pada bagian upload CSV, unggah file yang akan diproses.
-3. Pilih kolom yang berisi teks komentar.
-4. Tentukan jumlah baris yang ingin diproses, lalu jalankan pemrosesan.
-5. Periksa ringkasan distribusi hasil prediksi dan tabel hasil yang ditampilkan.
-6. Jika diperlukan, gunakan fitur unduh untuk menyimpan hasil prediksi dalam format CSV.
+**Catatan:** komentar yang terlalu pendek atau tidak menyisakan kata bermakna setelah preprocessing dapat menghasilkan prediksi yang kurang andal. Jika bahasa tidak dapat dideteksi, coba masukkan komentar yang lebih jelas atau lebih panjang. Tingkat keyakinan prediksi dihitung berdasarkan kedekatan dengan komentar pada data latih; nilai tersebut bukan probabilitas terkalibrasi maupun ukuran akurasi model.
 
-Ketentuan upload:
+#### B. Upload komentar melalui CSV
+
+1. Siapkan file berformat `.csv` yang berisi komentar.
+2. Pada bagian **Upload file CSV**, pilih file yang akan diproses.
+3. Pastikan file memiliki kolom komentar. Aplikasi membantu mengenali nama kolom yang mengandung istilah seperti `comment`, `komentar`, `text`, `teks`, `review`, `content`, `body`, `message`, atau `pesan`.
+4. Pilih kolom yang benar melalui menu **Pilih kolom yang berisi komentar**.
+5. Atur **Jumlah baris yang diproses**. Secara default, seluruh baris dalam file akan diproses. Jumlah ini dapat dikurangi untuk uji coba.
+6. Klik **Proses file** dan tunggu hingga pemrosesan selesai.
+7. Periksa ringkasan hasil, distribusi bahasa, status pemrosesan, dan tabel hasil prediksi.
+8. Klik **Download hasil prediksi (CSV)** untuk menyimpan hasil.
+
+**Ketentuan file CSV:**
+- Format file yang diterima adalah `.csv`.
 - Maksimal **2.000 baris data** per file, tidak termasuk header.
-- File yang melebihi batas akan ditolak secara utuh dan tidak dipotong otomatis.
-- File tidak boleh kosong dan harus memiliki kolom komentar. Nama kolom yang dikenali antara lain mengandung `comment`, `komentar`, `text`, `teks`, `review`, `content`, `body`, `message`, atau `pesan`.
+- File dengan lebih dari 2.000 baris akan ditolak. Jika dataset lebih besar, bagi data menjadi beberapa file.
+- File harus dapat dibaca dan memiliki kolom komentar.
+- Baris kosong, bahasa yang tidak terdeteksi, teks yang tidak menyisakan kata bermakna setelah preprocessing, atau kegagalan pemrosesan akan ditampilkan pada rincian status. Baris tersebut tidak dihitung sebagai prediksi yang berhasil.
+
+Hasil pemrosesan CSV memuat bahasa terdeteksi, ID topik, nama topik, dan status pemrosesan untuk setiap baris yang dipilih.
 
 ### 3. Eksplorasi Topik
 
-Halaman **Eksplorasi Topik** digunakan untuk memahami karakteristik topik hasil clustering. Perhatikan distribusi komentar, indeks respons likes, visualisasi peta topik, kata kunci, word cloud, serta contoh komentar representatif yang tersedia.
+Halaman **Eksplorasi Topik** menampilkan hasil eksplorasi dari model bahasa Inggris dan Indonesia. Bagian ini membantu pengguna memahami sebaran komentar dan karakteristik setiap topik.
 
-Gunakan kata kunci dan contoh komentar secara bersamaan untuk menginterpretasikan tema setiap cluster. Nomor cluster pada model bahasa Inggris dan Indonesia tidak menunjukkan topik yang sama, sehingga hasil kedua bahasa perlu dibaca secara terpisah.
+Informasi yang tersedia meliputi:
+
+- **Distribusi topik:** jumlah komentar pada setiap topik.
+- **Indeks respons likes relatif per topik:** membandingkan proporsi likes suatu topik dengan proporsi jumlah komentarnya.
+- **Peta topik 2D:** memperlihatkan sebaran komentar berdasarkan representasi dua dimensi. Setiap titik mewakili komentar dan warna menunjukkan topiknya.
+- **Komposisi topik berdasarkan jenis video:** ditampilkan apabila informasi jenis video tersedia pada data.
+- **Kata kunci dan word cloud:** membantu menggambarkan istilah yang menonjol pada setiap topik.
+- **Contoh komentar representatif:** memberikan konteks untuk memahami isi topik.
+
+Indeks respons likes relatif dihitung dengan rumus:
+
+\[
+\text{Indeks respons likes} =
+\frac{\text{Proporsi likes pada topik}}
+{\text{Proporsi komentar pada topik}}
+\]
+
+Interpretasinya:
+- Nilai **lebih dari 1** berarti proporsi likes pada topik lebih besar daripada proporsi jumlah komentarnya.
+- Nilai **kurang dari 1** berarti proporsi likes pada topik lebih kecil daripada proporsi jumlah komentarnya.
+- Nilai **mendekati 1** berarti proporsi likes dan proporsi komentarnya relatif sebanding.
+
+Indeks tersebut merupakan indikator respons likes relatif, bukan ukuran persetujuan, kepuasan, atau sentimen penonton. Nomor cluster pada model bahasa Inggris dan Indonesia juga tidak menunjukkan topik yang sama; interpretasikan masing-masing model berdasarkan nama topik, kata kunci, dan contoh komentarnya.
 
 ### 4. Evaluasi Model
 
-Halaman **Evaluasi Model** menyajikan hasil evaluasi model final dan skenario pengujian untuk bahasa Inggris maupun Indonesia. Bagian ini dapat digunakan untuk melihat dan membandingkan hasil pemodelan berdasarkan variasi preprocessing, representasi teks, algoritma, dan jumlah cluster. Gunakan tombol **Penjelasan metrik evaluasi** untuk membaca penjelasan metrik yang ditampilkan.
+Halaman **Evaluasi Model** menampilkan hasil evaluasi untuk model bahasa Inggris dan Indonesia secara bersamaan. Setiap bahasa memiliki bagian tersendiri yang memuat:
+
+- **Evaluasi model final:** kartu metrik yang berasal dari model final pada notebook 04.
+- **Penjelasan metrik evaluasi:** klik tombol **Penjelasan metrik evaluasi** untuk melihat nilai, arah penilaian, dan arti setiap metrik.
+- **Hasil Pengujian:** tabel dan visualisasi dari skenario eksperimen pada notebook 03, disertai ringkasan temuan.
+- **Evaluasi manual (kualitatif):** ditampilkan apabila hasil penilaian manual telah tersedia. Bagian ini merangkum jumlah komentar yang dinilai dan persentase komentar yang dinilai sesuai dengan topiknya.
+
+Kartu metrik model final dan tabel hasil pengujian berasal dari proses pelatihan yang berbeda. Karena itu, nilai untuk konfigurasi yang sama dapat sedikit berbeda. Evaluasi manual merupakan penilaian kualitatif pada sampel komentar, bukan metrik otomatis dari model.
 
 ### 5. Tentang
 
-Halaman **Tentang** berisi informasi mengenai tujuan aplikasi, sumber data, metodologi, tahapan penelitian, serta informasi terkait project.
+Halaman **Tentang** menjelaskan konteks dan informasi penelitian, meliputi:
+
+- Deskripsi proyek serta tujuan dan manfaat aplikasi.
+- Sumber data dan ringkasan dataset.
+- Daftar video sumber, apabila log scraping tersedia.
+- Metodologi dan tahapan penelitian.
+- Batasan analisis.
+- Anggota kelompok.
+
+Gunakan halaman ini untuk memahami ruang lingkup data dan konteks hasil analisis sebelum menarik kesimpulan.
 
 ### Catatan penggunaan dan interpretasi
 
-- Aplikasi menganalisis komentar berbahasa Inggris dan Indonesia secara terpisah.
-- Fitur prediksi komentar baru menggunakan pendekatan k-nearest neighbors (k = 15) terhadap embedding data latih yang telah disiapkan.
-- Topic modelling mengelompokkan tema pembicaraan; hasilnya bukan klasifikasi sentimen positif atau negatif.
-- Jumlah likes merupakan indikator respons terhadap komentar, bukan ukuran langsung kepuasan atau persetujuan seluruh penonton.
-- Hasil analisis merepresentasikan komentar dalam dataset penelitian, bukan keseluruhan komunitas pemain GTA VI.
+- Komentar berbahasa Inggris dan Indonesia dianalisis menggunakan model final masing-masing.
+- Fitur prediksi komentar baru menggunakan pendekatan k-nearest neighbors (kNN) terhadap embedding komentar data latih apabila indeks kNN tersedia dan memenuhi hasil evaluasi konsistensi. Nilai k mengikuti konfigurasi indeks model.
+- Prediksi topik bukan klasifikasi sentimen positif atau negatif.
+- Indeks respons likes relatif tidak menunjukkan persetujuan atau kepuasan penonton.
+- Hasil analisis merepresentasikan komentar dalam dataset penelitian, bukan seluruh pemain atau komunitas GTA VI.
+- Hasil clustering bersifat eksploratif dan interpretasi nama topik tetap memerlukan pemeriksaan kata kunci serta contoh komentar.
 
 ## Alur pengembangan dan reproduksi penelitian
 
